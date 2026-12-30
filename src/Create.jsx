@@ -38,6 +38,11 @@ function Create(props){
         }).catch(err=>{
             toast.error("issue"+err);
         });
+
+        setFormData(prev => ({
+            ...prev,
+            isSubmitting:false
+        }));
     }
 
     return(
