@@ -1,10 +1,7 @@
-import {useState,useRef} from "react";
+import {useState} from "react";
 import axios from "axios";
 import {ToastContainer,toast} from "react-toastify";
 function Create(props){
-    const rMovie = useRef();
-    const rYear = useRef();
-    
     const [formData, setFormData] = useState({
         movie:"",
         year:"",
@@ -20,7 +17,7 @@ function Create(props){
         }));
     };
 
-    const create = (event)=>{
+    const create = async (event)=>{
         event.preventDefault();
         let movie = formData.movie;
         let year = formData.year
@@ -31,18 +28,23 @@ function Create(props){
             isSubmitting:true
         }));
 
-        axios.post(url,data)
-        .then(res=>{
+        try {
+            await axios.post(url,data);
+            setFormData(prev => ({
+                ...prev,
+                movie: "",
+                year: ""
+            }));
             toast.success("Record Created");
-            props.onAdd();
-        }).catch(err=>{
+            await props.onAdd();
+        } catch (err) {
             toast.error("issue"+err);
-        });
-
-        setFormData(prev => ({
-            ...prev,
-            isSubmitting:false
-        }));
+        } finally {
+            setFormData(prev => ({
+                ...prev,
+                isSubmitting:false
+            }));
+        }
     }
 
     return(
@@ -54,12 +56,12 @@ function Create(props){
                 <div className="form-control">
                     <label htmlFor="">Movie Name</label>
                     <input type="text" name="movie" id="movie" placeholder="Enter Movie"
-                    onChange={handleChange} value={formData.movie} ref={rMovie}/>
+                    onChange={handleChange} value={formData.movie} disabled={formData.isSubmitting}/>
                 </div>
                 <div className="form-control">
                     <label htmlFor="">Realese Year</label>
                     <input type="text" name="year" id="year" placeholder="Enter Year"
-                    onChange={handleChange} value={formData.year} ref={rYear}/>
+                    onChange={handleChange} value={formData.year} disabled={formData.isSubmitting}/>
                 </div>
                 <button type="submit" disabled={formData.isSubmitting}>{formData.isSubmitting ? "Creating List..." : "Create List"}</button>
             </form>
